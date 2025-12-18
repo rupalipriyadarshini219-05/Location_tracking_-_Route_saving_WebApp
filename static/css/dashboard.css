@@ -1,0 +1,65 @@
+.logout-button {
+    text-align: end;
+}
+.fcc-btn {
+ background-color:#f44336;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 100px;
+    border-color: black;
+    font-weight: bold;
+    border-width: 100px;
+    text-decoration: none;
+    box-shadow: 2px 0.2px 3px black;
+    font-family: Arial, Helvetica, sans-serif;
+    font-style: italic;
+}
+.font-change {
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-variant: small-caps;
+}
+
+button {
+    background-color:  #04AA6D;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: medium;
+    font-style: italic;
+    color: white;
+    border: none;
+    box-shadow: 2px 0.2px 5px black;
+}
+
+button:hover {
+    /* opacity: 2; */
+    transform: translateX(5px);
+    background-color: #036843;
+    
+}
+
+.fcc-btn:hover {
+    
+    transform: translateX(5px);
+    background-color: rgb(193, 11, 11);
+}
+
+h2{
+    line-height: 5%;
+}
+
+.past_routes-button {
+    text-align: right;
+}
+.past-btn {
+    background-color:#055a9b;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 20px;
+    border-color: black;
+    font-weight: bold;
+    border-width: 100px;
+    text-decoration: none;
+    box-shadow: 2px 0.2px 3px black;
+    font-family: Arial, Helvetica, sans-serif;
+    font-style: italic;
+}

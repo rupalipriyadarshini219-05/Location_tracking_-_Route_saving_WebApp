@@ -1,0 +1,160 @@
+<html>
+<head>
+    <title>Location Tracker</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
+
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; text-align: center; }
+        .form-container { display: none; max-width: 400px; margin: auto; }
+        .active { display: block; }
+        .switch { margin-top: 10px; }
+
+        #map { height: 400px; width: 100%; margin-top: 30px; display: none; }
+
+        #controls {
+            display: none;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Registration Form -->
+    <div id="registerForm" class="form-container active">
+        <form method="POST" action="/register">
+            <input type="text" name="username" placeholder="Username" required><br><br>
+            <input type="password" name="password" placeholder="Password" required><br><br>
+            <button type="submit">Register</button>
+        </form>
+        <div class="switch">
+            Already have an account? <a href="{{ url_for('login') }}">Login</a>
+        </div>
+    </div>
+    
+   
+    <!-- Login Form -->
+    <div id="loginForm" class="form-container">
+        <form method="POST" action="/login" onsubmit="showMap(); return false;">
+            <input type="text" name="username" placeholder="Username" required><br><br>
+            <input type="password" name="password" placeholder="Password" required><br><br>
+            <button type="submit">Login</button>
+        </form>
+        <div class="switch">
+            New user? <a href="{{ url_for('register') }}">Register</a>
+        </div>
+    </div>
+
+
+
+    <!-- Map -->
+    <div id="map"></div>
+
+    <!-- Controls -->
+    <div id="controls">
+        <button onclick="startTracking()">Start Tracking</button>
+        <button onclick="stopTracking()">Stop Tracking</button>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+
+    <script>
+        let map;
+        let tracking = false;
+        let coords = [];
+        let polyline;
+        let watchId;
+
+        function showLogin() {
+            document.getElementById('registerForm').classList.remove('active');
+            document.getElementById('loginForm').classList.add('active');
+            document.getElementById('title').textContent = "Login";
+            document.getElementById('map').style.display = 'none';
+            document.getElementById('controls').style.display = 'none';
+        }
+
+        function showRegister() {
+            document.getElementById('loginForm').classList.remove('active');
+            document.getElementById('registerForm').classList.add('active');
+            document.getElementById('title').textContent = "Register";
+            document.getElementById('map').style.display = 'none';
+            document.getElementById('controls').style.display = 'none';
+        }
+
+        function showMap() {
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('map').style.display = 'block';
+            document.getElementById('controls').style.display = 'block';
+            document.getElementById('title').textContent = "Your Location";
+
+            map = L.map('map').setView([20.5937, 78.9629], 5);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+        }
+
+        function startTracking() {
+            if (navigator.geolocation) {
+                tracking = true;
+                coords = [];
+                polyline = L.polyline([], { color: 'blue' }).addTo(map);
+
+                watchId = navigator.geolocation.watchPosition(
+                    function (position) {
+                        if (!tracking) return;
+                        const latlng = [position.coords.latitude, position.coords.longitude];
+                        coords.push(latlng);
+                        polyline.setLatLngs(coords);
+                        map.setView(latlng, 16);
+                    },
+                    function (err) {
+                        alert("Error getting location: " + err.message);
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        maximumAge: 0,
+                        timeout: 10000
+                    }
+                );
+            } else {
+                alert("Geolocation is not supported by this browser.");
+            }
+        }
+
+        function stopTracking() {
+            tracking = false;
+            if (watchId) {
+                navigator.geolocation.clearWatch(watchId);
+            }
+            alert("Tracking stopped. Route saved (in memory).");
+            sendRouteToBackend(coords);
+        }
+
+        function sendRouteToBackend(routeCoords) {
+            fetch('/save_route', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ route: routeCoords })
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Route saved successfully', data);
+            })
+            .catch(error => {
+                console.error('Error saving route:', error);
+            });
+        }
+    </script>
+
+</body>
+</html>

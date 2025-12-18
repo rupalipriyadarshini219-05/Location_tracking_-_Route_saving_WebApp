@@ -1,0 +1,122 @@
+<html>
+<head>
+    <title>Dashboard - Location Tracker</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <style>
+        #map {
+            height: 500px;
+            width: 100%;
+            margin-top: 20px;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        button {
+            margin-right: 10px;
+            padding: 10px 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="font-change">
+        <h1 style="font-size: 65px; font-family: 'Times New Roman', serif; font-variant: small-caps;">Welcome,</h1>
+        <h2 style="font-size: 60px;">{{ user.username }}</h2>
+        
+         <div class="past_routes-button">
+            <!-- <button class="button-logout"> -->
+            <a class="past-btn" href="{{ url_for('past_routes') }}">Your Routes</a>
+        </div>
+
+        <button onclick="startTracking()">Start Tracking</button>
+        <button onclick="stopTracking()" style="background-color:#008CBA;">Stop & Save Route</button>  
+        
+        <div class="logout-button">
+            <!-- <button class="button-logout"> -->
+            <a class="fcc-btn" href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+
+    <div id="map"></div>
+    <div id="share-url" style="margin-top: 20px;"></div>
+
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+    <script>
+        let map = L.map('map').setView([20.5937, 78.9629], 5);  // Default to India
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: 'Map data © <a href="https://openstreetmap.org">OpenStreetMap</a>'
+        }).addTo(map);
+
+        let route = [];
+        let polyline = L.polyline([], { color: 'blue' }).addTo(map);
+        let watchId = null;
+        let currentMarker = null;
+
+        function startTracking() {
+            route = [];
+            polyline.setLatLngs([]);
+
+            if (navigator.geolocation) {
+                watchId = navigator.geolocation.watchPosition(
+                    position => {
+                        const coords = [position.coords.latitude, position.coords.longitude];
+                        route.push(coords);
+                        polyline.addLatLng(coords);
+                        map.setView(coords, 16);
+
+                        if (currentMarker){
+                            currentMarker.setLatLng(coords);
+                        }else{
+                            currentMarker=L.marker(coords).addTo(map).bindPopup("You are here").openPopup();
+                        }
+                    },
+                    error => {
+                        console.error("Geolocation error:", error);
+                        alert("Could not get location");
+                    },
+                    { enableHighAccuracy: true }
+                );
+            } else {
+                alert("Geolocation not supported.");
+            }
+        }
+
+        function stopTracking() {
+            if (watchId !== null) {
+                navigator.geolocation.clearWatch(watchId);
+                watchId = null;
+    
+                const routeName = prompt("Enter a name for your route") || "Unnamed Route";
+    
+                fetch('/save_route', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ route: route, name: routeName })  // include name here
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.share_url) {
+                        alert("Route saved! Redirecting...");
+                        window.location.href = data.share_url;
+                    } else {
+                        alert("Failed to get route URL.");
+                        console.error("No share_url in response:", data);
+                    }
+                })
+                .catch(error => {
+                    console.error("Error saving route:", error);
+                    alert("Failed to save route.");
+                });
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+h1 {
+    text-align:center;
+    font-size:60px;
+    font-family:arial;
+    color:#1D70A2;
+    margin-right:90px;
+}
+.container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    letter-spacing:3px;
+   text-shadow:3px, 3px, 5px rgba(0,0,0,0.3);
+   font-size:20px;
+   margin-bottom:50px;
+}
+form {
+    text-align: center;
+    padding: 60px;
+    border: 5px solid #2892D7;
+    background: white;
+    border-radius: 20px;
+    position:relative;
+    top:-200px;
+    left:35px;
+
+}
+button {
+    background-color: #2892D7; 
+    color: white; 
+    border: none;
+    padding: 10px 20px;
+    font-size: 16px;
+    margin-top:20px;
+    cursor: pointer;
+    border-radius:10px;
+}
+/* Hover effect */
+button:hover {
+    background-color: rgb(95, 204, 240); 
+    color: white; 
+    transform:scale(1.1);
+}
+a:hover {
+    transform:scale(1.1);
+}
+a {
+    position: relative;
+    top: -80px; 
+    left:-350px;
+    font-size:15px;
+    box-shadow:2px,2px,5px,rgba(0,0,0,0.3);
+    padding:10px, 15px;
+
+    
+}

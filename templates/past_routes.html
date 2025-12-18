@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Your Saved Routes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        h1 {
+            color: #333;
+        }
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        li {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-bottom: 1px solid #ccc;
+        }
+        a {
+            text-decoration: none;
+            color: #007BFF;
+        }
+        .timestamp {
+            color: #555;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <h1>Your Saved Routes</h1>
+    <ul>
+        {% for route in routes %}
+            <li>
+                <a href="{{ url_for('view_route', route_id=route.id) }}">
+                    {{ route.name }}
+                </a><br>
+                <span class="timestamp">
+                    Saved on: {{ route.timestamp.strftime('%d %B %Y, %I:%M %p') }}
+                </span>
+            </li>
+        {% else %}
+            <li>No saved routes found.</li>
+        {% endfor %}
+    </ul>
+</body>
+</html>
